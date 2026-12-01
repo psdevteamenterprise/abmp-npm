@@ -1430,6 +1430,12 @@ async function personalDetailsOnReady({
     // custom validation for url inputs and email
     handleOnCustomValidation(_$w('#UrlInput'));
     handleOnCustomValidation(_$w('#schedulingLinkInput'));
+    // A stored link the form would reject (pasted button HTML, several links on separate
+    // lines) keeps Contact & Booking's Save disabled. Show why straight away instead of
+    // leaving the member with a button that never enables.
+    if (isNotValidUrl(itemMemberObj.bookingUrl)) {
+      _$w('#schedulingLinkInput').updateValidityIndication();
+    }
 
     // enable/disable & styling in one pass
     if (showWixUrlCheckbox) {
@@ -2371,6 +2377,14 @@ async function personalDetailsOnReady({
       const $urlInput = _$w('#UrlInput');
       $urlInput.required = true;
       $urlInput.updateValidityIndication();
+      return;
+    }
+    // The Save button is disabled for an invalid link, yet member 832496 still stored one
+    // on 2026-11-24 (most likely a click accepted while the old, slow validation was still
+    // running). Check again at the moment of saving.
+    const schedulingLinkValue = (_$w('#schedulingLinkInput').value || '').trim();
+    if (isNotValidUrl(schedulingLinkValue)) {
+      _$w('#schedulingLinkInput').updateValidityIndication();
       return;
     }
 
