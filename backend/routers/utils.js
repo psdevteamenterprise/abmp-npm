@@ -1,5 +1,5 @@
 const { getMainAddress } = require('../../public/Utils/sharedUtils');
-const { isAssociationExpirationCurrent } = require('../association-expiry');
+const { isProfileAllowedByExpiration } = require('../association-expiry');
 const { getMemberBySlug } = require('../members-data-methods');
 const {
   getMoreAddressesToDisplay,
@@ -114,7 +114,7 @@ const getMemberProfileData = async (slug, siteAssociation) => {
       return null;
     }
 
-    if (!isAssociationExpirationCurrent(member)) {
+    if (!isProfileAllowedByExpiration(member)) {
       console.log(`[getMemberProfileData] Association membership expired for slug: ${slug}`);
       return null;
     }
