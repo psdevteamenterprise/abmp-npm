@@ -1,6 +1,6 @@
 {
   "name": "abmp-npm",
-  "version": "2.0.94",
+  "version": "2.0.95",
   "main": "index.js",
   "files": [
     "index.js",
