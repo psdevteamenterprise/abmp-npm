@@ -130,19 +130,26 @@ const isAssociationExpirationCurrent = (member, now) => {
 };
 
 // PAC staff accounts carry a rolling "expiration" equal to the date of the feed that last mentioned
-// them, so the association gate would lock a staff member out on any day the feed did not resend
-// them (ticket 13031107600). Staff are already excluded from the directory and have no public
-// profile; login is the one place the gate reaches them, and it should not.
+// them. PAC lists every staff member with today's date, but sends them as action "update" only when
+// something in their record changed; on every other day they come as "none" and the daily sync does
+// not rewrite the stored date. Gating staff on that stored date locks them out on any quiet day
+// (login: ticket 13031107600) and hides their profile page (ticket 13763122749: Lara's froze on
+// 2026-06-02, Amy Klein's on 2025-11-18). Staff are excluded from the directory search separately;
+// login and their own profile page must not be gated on the date.
 const isPacStaff = member =>
   Array.isArray(member?.memberships) &&
   member.memberships.some(membership => membership?.membertype === PAC_STAFF_MEMBERTYPE);
 
-const isLoginAllowedByExpiration = (member, now) =>
+const isAllowedByExpiration = (member, now) =>
   isPacStaff(member) || isAssociationExpirationCurrent(member, now);
+
+const isLoginAllowedByExpiration = isAllowedByExpiration;
+const isProfileAllowedByExpiration = isAllowedByExpiration;
 
 module.exports = {
   isPacStaff,
   isLoginAllowedByExpiration,
+  isProfileAllowedByExpiration,
   parseExpirationToUtcDate,
   classifyAssociationExpiration,
   resolveAssociationExpiration,
